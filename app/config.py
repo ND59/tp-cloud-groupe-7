@@ -22,3 +22,4 @@ def get_settings() -> Settings:
         fault_error_rate=float(os.getenv("FAULT_ERROR_RATE", "0")),
         fault_latency_ms=int(os.getenv("FAULT_LATENCY_MS", "0")),
     )
+import os
