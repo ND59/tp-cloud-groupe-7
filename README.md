@@ -230,3 +230,26 @@ Relisez le message d'erreur en entier, cherchez-le, demandez à une IA… puis d
 ---
 
 *Les modèles ont été entraînés sur le jeu de données [Allociné](https://huggingface.co/datasets/tblard/allocine) (avis de films en français). Le script d'entraînement est dans `training/`.*
+
+## Déploiement sur Kubernetes (Docker Desktop, mode kubeadm)
+
+```bash
+kubectl config use-context docker-desktop
+kubectl apply -f k8s/00-namespace.yaml
+kubectl config set-context --current --namespace=sentiment
+
+# Secret : jamais dans Git, créé à la main
+PGPASS=$(openssl rand -hex 16)
+kubectl create secret generic sentiment-db \
+  --from-literal=POSTGRES_USER=sentiment \
+  --from-literal=POSTGRES_PASSWORD="$PGPASS" \
+  --from-literal=POSTGRES_DB=sentiment \
+  --from-literal=DATABASE_URL="postgresql://sentiment:$PGPASS@postgres:5432/sentiment"
+
+kubectl apply -f k8s/
+kubectl rollout status deploy/postgres
+kubectl rollout status deploy/api
+# L'API répond sur http://localhost
+```
+
+Tout supprimer : `kubectl delete namespace sentiment` (efface aussi les données).
